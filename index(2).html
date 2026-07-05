@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>jamesisachud.co.uk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-1: #0b0714;
+    --bg-2: #1a0f2e;
+    --gold: #ffcf5c;
+    --pink: #ff5c93;
+    --cyan: #5ce1ff;
+    --violet: #a95cff;
+    --paper: #fdf6ec;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: radial-gradient(ellipse at 50% -10%, var(--bg-2), var(--bg-1) 60%);
+    color: var(--paper);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  canvas#confetti, canvas#ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  canvas#ambient { z-index: 1; }
+  canvas#confetti { z-index: 5; }
+
+  .stage {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+  }
+
+  .balloons {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .balloon {
+    position: absolute;
+    bottom: -160px;
+    width: 54px;
+    height: 68px;
+    border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+    opacity: 0.85;
+    animation: float linear infinite;
+  }
+  .balloon::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1px;
+    height: 40px;
+    background: rgba(255,255,255,0.25);
+    transform: translateX(-50%);
+  }
+
+  @keyframes float {
+    from { transform: translateY(0) translateX(0) rotate(-4deg); }
+    50%  { transform: translateY(-55vh) translateX(30px) rotate(4deg); }
+    to   { transform: translateY(-115vh) translateX(-10px) rotate(-4deg); }
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    font-size: clamp(64px, 15vw, 160px);
+    margin: 0;
+    background: linear-gradient(100deg, var(--gold), var(--pink) 45%, var(--violet) 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 8px 40px rgba(255, 92, 147, 0.25));
+  }
+
+  h1 .small {
+    display: block;
+    font-size: 0.4em;
+    color: var(--paper);
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    background: none;
+    opacity: 0.9;
+    letter-spacing: 0.06em;
+    margin-top: 6px;
+  }
+
+  .tagline {
+    margin: 22px 0 46px;
+    font-size: clamp(15px, 2.2vw, 19px);
+    color: rgba(253, 246, 236, 0.65);
+    max-width: 460px;
+  }
+
+  .play-wrap {
+    position: relative;
+  }
+
+  .glow {
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 92, 147, 0.45), transparent 70%);
+    filter: blur(10px);
+    animation: pulse 2.4s ease-in-out infinite;
+    z-index: -1;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(0.92); opacity: 0.7; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+
+  button#playBtn {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--paper);
+    color: var(--bg-1);
+    font-weight: 700;
+    font-size: 17px;
+    padding: 20px 40px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+  }
+
+  button#playBtn:hover { transform: translateY(-2px) scale(1.02); }
+  button#playBtn:active { transform: translateY(0) scale(0.98); }
+  button#playBtn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+
+  .play-icon {
+    width: 0;
+    height: 0;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-left: 14px solid var(--bg-1);
+    transition: all 0.15s ease;
+  }
+  .play-icon.paused {
+    width: 8px;
+    height: 18px;
+    border: none;
+    border-left: 5px solid var(--bg-1);
+    border-right: 5px solid var(--bg-1);
+  }
+
+  .status {
+    margin-top: 24px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(253, 246, 236, 0.45);
+    min-height: 18px;
+  }
+
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 22px;
+    margin-top: 6px;
+    justify-content: center;
+  }
+  .bars span {
+    width: 4px;
+    background: var(--cyan);
+    border-radius: 2px;
+    animation: bar 0.9s ease-in-out infinite;
+    opacity: 0;
+  }
+  .bars.active span { opacity: 1; }
+  .bars span:nth-child(1) { animation-delay: 0s; }
+  .bars span:nth-child(2) { animation-delay: 0.15s; }
+  .bars span:nth-child(3) { animation-delay: 0.3s; }
+  .bars span:nth-child(4) { animation-delay: 0.45s; }
+  .bars span:nth-child(5) { animation-delay: 0.6s; }
+
+  @keyframes bar {
+    0%, 100% { height: 4px; }
+    50% { height: 22px; }
+  }
+
+  .footer-note {
+    position: fixed;
+    bottom: 22px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(253, 246, 236, 0.3);
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="ambient"></canvas>
+<div class="balloons" id="balloons"></div>
+<canvas id="confetti"></canvas>
+
+<div class="stage">
+  <div class="eyebrow">jamesisachud.co.uk &middot; one day only</div>
+  <h1>Happy Birthday<span class="small">James</span></h1>
+  <p class="tagline">Turn your sound up. This one's all for you.</p>
+
+  <div class="play-wrap">
+    <div class="glow"></div>
+    <button id="playBtn">
+      <span class="play-icon" id="icon"></span>
+      <span id="btnLabel">Play</span>
+    </button>
+  </div>
+
+  <div class="bars" id="bars">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="status" id="status">Tap to start the celebration</div>
+</div>
+
+<div class="footer-note">Made with love for your day</div>
+
+<audio id="track" src="song.mp3" preload="auto" loop></audio>
+
+<script>
+  // Balloons
+  const balloonColors = ['#ff5c93', '#ffcf5c', '#5ce1ff', '#a95cff', '#ff8fab'];
+  const balloonsWrap = document.getElementById('balloons');
+  const balloonCount = 14;
+  for (let i = 0; i < balloonCount; i++) {
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    const left = Math.random() * 100;
+    const size = 40 + Math.random() * 30;
+    const duration = 14 + Math.random() * 10;
+    const delay = Math.random() * -20;
+    const color = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+    b.style.left = left + 'vw';
+    b.style.width = size + 'px';
+    b.style.height = (size * 1.25) + 'px';
+    b.style.background = `radial-gradient(circle at 35% 30%, ${color}, ${color}dd 70%)`;
+    b.style.animationDuration = duration + 's';
+    b.style.animationDelay = delay + 's';
+    balloonsWrap.appendChild(b);
+  }
+
+  // Ambient starfield
+  const ambient = document.getElementById('ambient');
+  const actx = ambient.getContext('2d');
+  function resizeAmbient() { ambient.width = window.innerWidth; ambient.height = window.innerHeight; }
+  resizeAmbient();
+  window.addEventListener('resize', resizeAmbient);
+  const stars = Array.from({ length: 90 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.4 + 0.3,
+    tw: Math.random() * Math.PI * 2
+  }));
+  function drawAmbient() {
+    actx.clearRect(0, 0, ambient.width, ambient.height);
+    stars.forEach(s => {
+      s.tw += 0.02;
+      const alpha = 0.3 + Math.sin(s.tw) * 0.3;
+      actx.fillStyle = `rgba(255,255,255,${alpha})`;
+      actx.beginPath();
+      actx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      actx.fill();
+    });
+    requestAnimationFrame(drawAmbient);
+  }
+  drawAmbient();
+
+  // Play button
+  const btn = document.getElementById('playBtn');
+  const icon = document.getElementById('icon');
+  const label = document.getElementById('btnLabel');
+  const status = document.getElementById('status');
+  const bars = document.getElementById('bars');
+  const audio = document.getElementById('track');
+  let playing = false;
+  let confettiFired = false;
+
+  btn.addEventListener('click', async () => {
+    try {
+      if (!playing) {
+        await audio.play();
+        playing = true;
+        icon.classList.add('paused');
+        label.textContent = 'Pause';
+        status.textContent = 'Now playing';
+        bars.classList.add('active');
+        if (!confettiFired) { fireConfetti(); confettiFired = true; }
+      } else {
+        audio.pause();
+        playing = false;
+        icon.classList.remove('paused');
+        label.textContent = 'Play';
+        status.textContent = 'Paused';
+        bars.classList.remove('active');
+      }
+    } catch (err) {
+      status.textContent = "Couldn't play the file";
+    }
+  });
+
+  // Confetti burst
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const colors = ['#ffcf5c', '#ff5c93', '#5ce1ff', '#a95cff', '#fdf6ec'];
+  let particles = [];
+
+  function fireConfetti() {
+    particles = [];
+    const count = 180;
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: canvas.width / 2,
+        y: canvas.height / 2.2,
+        vx: (Math.random() - 0.5) * 14,
+        vy: Math.random() * -11 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+        gravity: 0.25 + Math.random() * 0.12,
+        life: 0
+      });
+    }
+    requestAnimationFrame(animateConfetti);
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    particles.forEach(p => {
+      p.vy += p.gravity;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.vr;
+      p.life++;
+      if (p.y < canvas.height + 40 && p.life < 260) {
+        alive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        ctx.restore();
+      }
+    });
+    if (alive) {
+      requestAnimationFrame(animateConfetti);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+</script>
+
+</body>
+</html>
