@@ -1,0 +1,329 @@
+/* Pre-paint arrival locks to prevent white/unstyled flash */
+html.entering-slop body,
+html.entering-classic body {
+    overflow: hidden;
+}
+
+html.entering-slop body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: #05050a;
+    z-index: 9998;
+    pointer-events: none;
+    animation: curtain-fade-out 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html.entering-classic body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: #05050a;
+    z-index: 9998;
+    pointer-events: none;
+    animation: crt-iris-open 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes curtain-fade-out {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes crt-iris-open {
+    0% {
+        clip-path: inset(49.5% 50% 49.5% 50%);
+        opacity: 1;
+        background: #fff;
+    }
+    35% {
+        clip-path: inset(0% 0% 0% 0%);
+        opacity: 0.85;
+        background: #05050a;
+    }
+    100% {
+        clip-path: inset(0% 0% 0% 0%);
+        opacity: 0;
+        background: #05050a;
+    }
+}
+
+/* =========================================================
+   SLOPIFY EXIT (Classic -> Slop)
+   ========================================================= */
+.classic-card.glitch-out {
+    animation: classic-glitch-out 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+}
+
+@keyframes classic-glitch-out {
+    0% {
+        transform: translate(0, 0) scale(1);
+        filter: none;
+    }
+    20% {
+        transform: translate(-6px, 3px) skewX(3deg) scale(1.03);
+        filter: drop-shadow(4px 0 0 #ff00ff) drop-shadow(-4px 0 0 #00ffff);
+    }
+    40% {
+        transform: translate(6px, -4px) skewX(-4deg) scale(1.06);
+        filter: drop-shadow(-6px 0 0 #ff00ff) drop-shadow(6px 0 0 #00ffff) contrast(1.4);
+    }
+    60% {
+        transform: translate(-4px, 2px) scale(0.96);
+        filter: drop-shadow(8px 0 0 #7c3aed) drop-shadow(-8px 0 0 #06b6d4) saturate(2);
+    }
+    100% {
+        transform: scale(0.85);
+        opacity: 0;
+        filter: blur(8px);
+    }
+}
+
+.background-animated.warp-speed {
+    animation-duration: 1.8s !important;
+    filter: saturate(2.8) contrast(1.3);
+}
+
+#slop-transition-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: all;
+    background: radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), #7c3aed 0%, #db2777 28%, #06b6d4 52%, #05050a 78%);
+    background-color: #05050a;
+    clip-path: circle(0% at var(--cx, 50%) var(--cy, 50%));
+    transition: clip-path 0.65s cubic-bezier(0.77, 0, 0.175, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+#slop-transition-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.04) 0px,
+        rgba(255, 255, 255, 0.04) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    pointer-events: none;
+}
+
+#slop-transition-overlay.expand {
+    clip-path: circle(155% at var(--cx, 50%) var(--cy, 50%));
+}
+
+.slop-hud {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 32px;
+    border-radius: 20px;
+    background: rgba(5, 5, 10, 0.78);
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    box-shadow: 0 0 50px rgba(168, 85, 247, 0.5), 0 0 90px rgba(6, 182, 212, 0.35);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.25s ease 0.15s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+#slop-transition-overlay.expand .slop-hud {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.slop-hud-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #f8fafc;
+    text-shadow: 0 0 12px rgba(168, 85, 247, 0.9), 2px 0 #ec4899, -2px 0 #06b6d4;
+}
+
+.slop-progress-track {
+    width: 220px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.slop-progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #7c3aed, #ec4899, #22d3ee);
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.8);
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+#slop-transition-overlay.expand .slop-progress-fill {
+    width: 100%;
+}
+
+.slop-spark {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 10000;
+    animation: slop-spark-fly 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slop-spark-fly {
+    0% {
+        transform: translate(0, 0) scale(1.2);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(var(--tx), var(--ty)) scale(0);
+        opacity: 0;
+    }
+}
+
+/* =========================================================
+   SLOPIFY ARRIVAL (on slop.html)
+   ========================================================= */
+.slop-shockwave {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    margin-left: -20px;
+    border-radius: 9999px;
+    border: 3px solid #22d3ee;
+    box-shadow: 0 0 40px #a855f7, inset 0 0 30px #ec4899;
+    pointer-events: none;
+    z-index: 9999;
+    animation: shockwave-ring 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shockwave-ring {
+    0% {
+        transform: scale(0.2);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(42);
+        opacity: 0;
+    }
+}
+
+main.glow-card.slop-slam-in {
+    animation: slop-slam-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slop-slam-in {
+    0% {
+        transform: scale(1.16);
+        filter: blur(10px);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        filter: blur(0);
+        opacity: 1;
+    }
+}
+
+/* =========================================================
+   UNSLOPIFY EXIT (Slop -> Classic) — CRT Power Off
+   ========================================================= */
+body.crt-power-off {
+    background-color: #000 !important;
+}
+
+body.crt-power-off > *:not(#crt-overlay) {
+    animation: crt-collapse 0.52s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+    transform-origin: center center;
+}
+
+@keyframes crt-collapse {
+    0% {
+        transform: scale(1, 1);
+        filter: none;
+        opacity: 1;
+    }
+    40% {
+        transform: scale(1.02, 0.012);
+        filter: saturate(0) contrast(2) brightness(2.2);
+        opacity: 1;
+    }
+    75% {
+        transform: scale(0.08, 0.008);
+        filter: saturate(0) brightness(3);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0, 0);
+        opacity: 0;
+    }
+}
+
+#crt-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: all;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 5, 10, 0.55);
+    animation: crt-bg-darken 0.55s ease forwards;
+}
+
+@keyframes crt-bg-darken {
+    0% { background: rgba(5, 5, 10, 0.25); }
+    100% { background: #05050a; }
+}
+
+.crt-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #e2e8f0;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+    animation: crt-badge-fade 0.55s ease forwards;
+}
+
+@keyframes crt-badge-fade {
+    0% { opacity: 0; transform: scale(0.9); }
+    25% { opacity: 1; transform: scale(1); }
+    80% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.85); }
+}
+
+/* =========================================================
+   UNSLOPIFY ARRIVAL (on index.html)
+   ========================================================= */
+.classic-card.classic-pop-in {
+    animation: classic-pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes classic-pop-in {
+    0% {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
