@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YoMama.ai — Neural Roast Synthesis Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #05050a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Iconic starburst remixed into a cyber-slop quantum backdrop */
+        .background-animated {
+            position: fixed;
+            inset: 0;
+            background-image: url('christmas-starburst-1575636438stP-1497854016.jpg');
+            background-size: cover;
+            background-position: center;
+            animation: spin-and-zoom 24s linear infinite;
+            opacity: 0.16;
+            filter: hue-rotate(240deg) saturate(2.5) blur(2px);
+            z-index: -3;
+            pointer-events: none;
+        }
+
+        @keyframes spin-and-zoom {
+            0% { transform: rotate(0deg) scale(2); }
+            50% { transform: rotate(180deg) scale(3.5); }
+            100% { transform: rotate(360deg) scale(2); }
+        }
+
+        /* Ambient AI gradient blobs */
+        .orb {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(110px);
+            opacity: 0.45;
+            z-index: -2;
+            pointer-events: none;
+            animation: float-orb 12s ease-in-out infinite alternate;
+        }
+        .orb-1 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, #a855f7, #6366f1);
+            top: -100px;
+            left: -100px;
+        }
+        .orb-2 {
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, #ec4899, #f43f5e);
+            bottom: -100px;
+            right: -80px;
+            animation-delay: -5s;
+        }
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #06b6d4, #3b82f6);
+            top: 40%;
+            left: 55%;
+            animation-delay: -9s;
+        }
+
+        @keyframes float-orb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -30px) scale(1.15); }
+        }
+
+        /* Animated gradient border */
+        .glow-card {
+            position: relative;
+            background: rgba(15, 15, 25, 0.72);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(168, 85, 247, 0.18);
+        }
+
+        .glow-card::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.6), rgba(6, 182, 212, 0.4), rgba(236, 72, 153, 0.6));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Custom range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #c084fc, #22d3ee);
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(192, 132, 252, 0.8);
+            border: 2px solid #fff;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .shimmer-btn {
+            background: linear-gradient(90deg, #7c3aed, #db2777, #0891b2, #7c3aed);
+            background-size: 300% 100%;
+            animation: gradient-shift 4s ease infinite;
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .confetti-piece {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            pointer-events: none;
+            z-index: 50;
+            animation: confetti-fall 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) rotate(720deg) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 selection:bg-purple-500/40">
+
+    <!-- Backgrounds -->
+    <div class="background-animated"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Top Status Pill & Toggle -->
+    <div class="mb-5 flex flex-wrap items-center justify-center gap-2.5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-xs font-medium text-slate-300 shadow-lg">
+            <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span>Neural Roast Engine v4.2.0</span>
+            <span class="text-white/20">•</span>
+            <span class="text-purple-300 font-mono">100% Vibe-Coded</span>
+        </div>
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 backdrop-blur-md text-xs font-semibold text-slate-200 hover:text-white shadow-lg transition-all">
+            <span>🧹</span>
+            <span>Unslopify</span>
+        </a>
+    </div>
+
+    <!-- Main Glassmorphic Card -->
+    <main class="glow-card rounded-3xl p-6 sm:p-8 max-w-md w-full flex flex-col gap-6 relative z-10">
+
+        <!-- Header -->
+        <div class="text-center space-y-2">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500/20 to-cyan-500/20 border border-white/10 mb-1 shadow-inner">
+                <span class="text-2xl">🔥</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
+                YoMama<span class="text-purple-400">.ai</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400">
+                Autonomous 3-stage procedural audio roast synthesizer
+            </p>
+        </div>
+
+        <!-- Telemetry / Metrics Row -->
+        <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Roasts</div>
+                <div id="roast-count" class="text-lg font-bold font-mono text-white">0</div>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Damage</div>
+                <div id="damage-meter" class="text-lg font-bold font-mono text-pink-400">0%</div>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Stage</div>
+                <div id="stage-indicator" class="text-lg font-bold font-mono text-cyan-400">IDLE</div>
+            </div>
+        </div>
+
+        <!-- Audio Visualizer Canvas -->
+        <div class="relative rounded-2xl bg-black/50 border border-white/10 p-3 overflow-hidden">
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
+                <span id="status-text" class="flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="status-dot"></span>
+                    Ready to synthesize
+                </span>
+                <span id="clip-name" class="text-purple-300/80 truncate max-w-[140px]">—</span>
+            </div>
+            <canvas id="visualizer" width="360" height="64" class="w-full h-16 rounded-lg"></canvas>
+        </div>
+
+        <!-- Audio Element -->
+        <audio id="audio-player" class="hidden" preload="auto" crossorigin="anonymous"></audio>
+
+        <!-- Vibe Mode Selector -->
+        <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-300">
+                <span>Synthesis Mode</span>
+                <span class="text-[11px] text-slate-500 font-mono">WebAudio DSP</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2" id="mode-selector">
+                <button data-mode="normal" class="mode-btn active px-3 py-2 rounded-xl text-xs font-semibold border border-purple-500/60 bg-purple-500/20 text-white transition-all">
+                    ⚡ Normal
+                </button>
+                <button data-mode="fast" class="mode-btn px-3 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 transition-all">
+                    🐿️ 1.4x Vibe
+                </button>
+                <button data-mode="slow" class="mode-btn px-3 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 transition-all">
+                    💀 0.75x Deep
+                </button>
+            </div>
+        </div>
+
+        <!-- Volume Control -->
+        <div class="space-y-2 bg-white/5 border border-white/10 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between">
+                <label for="volume-slider" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                    <span>🔊</span> Gain Boost
+                </label>
+                <span id="vol-txt" class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30">100%</span>
+            </div>
+            <input id="volume-slider" type="range" min="0" max="3" step="0.01" value="1" class="w-full cursor-pointer">
+            <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                <span>0%</span>
+                <span>100%</span>
+                <span class="text-pink-400/80">300% (OVERDRIVE)</span>
+            </div>
+        </div>
+
+        <!-- Primary CTA -->
+        <button id="shuffle-play-button" class="shimmer-btn w-full py-3.5 px-6 rounded-2xl font-bold text-white text-base shadow-[0_0_30px_rgba(168,85,247,0.45)] hover:shadow-[0_0_45px_rgba(236,72,153,0.65)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+            <span id="btn-icon">✨</span>
+            <span id="btn-label">Generate Yo Mama Joke</span>
+        </button>
+
+        <!-- Footer / Shortcuts -->
+        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-white/10">
+            <span class="flex items-center gap-1">
+                Press <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-mono text-[10px]">Space</kbd> to roast
+            </span>
+            <button id="share-btn" class="hover:text-purple-300 transition-colors cursor-pointer flex items-center gap-1">
+                <span>📋</span> Copy Vibe Link
+            </button>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="px-4 py-2.5 rounded-xl bg-slate-900/90 border border-purple-500/40 backdrop-blur-md text-xs font-medium text-white shadow-2xl flex items-center gap-2">
+            <span id="toast-icon">🚀</span>
+            <span id="toast-msg">Roast deployed!</span>
+        </div>
+    </div>
+
+    <script>
+        // Your file arrays remain the same
+        const f1 = ['./1/Recording (10).m4a', './1/Recording (11).m4a', './1/Recording (12).m4a', './1/Recording (13).m4a', './1/Recording (14).m4a', './1/Recording (15).m4a', './1/Recording (16).m4a', './1/Recording (17).m4a', './1/Recording (18).m4a', './1/Recording (19).m4a', './1/Recording (2).m4a', './1/Recording (20).m4a', './1/Recording (21).m4a', './1/Recording (22).m4a', './1/Recording (23).m4a', './1/Recording (24).m4a', './1/Recording (25).m4a', './1/Recording (26).m4a', './1/Recording (27).m4a', './1/Recording (28).m4a', './1/Recording (29).m4a', './1/Recording (3).m4a', './1/Recording (30).m4a', './1/Recording (31).m4a', './1/Recording (32).m4a', './1/Recording (33).m4a', './1/Recording (34).m4a', './1/Recording (35).m4a', './1/Recording (36).m4a', './1/Recording (37).m4a', './1/Recording (38).m4a', './1/Recording (39).m4a', './1/Recording (4).m4a', './1/Recording (40).m4a', './1/Recording (41).m4a', './1/Recording (42).m4a', './1/Recording (43).m4a', './1/Recording (44).m4a', './1/Recording (45).m4a', './1/Recording (46).m4a', './1/Recording (47).m4a', './1/Recording (48).m4a', './1/Recording (49).m4a', './1/Recording (5).m4a', './1/Recording (6).m4a', './1/Recording (7).m4a', './1/Recording (8).m4a', './1/Recording (9).m4a', './1/Recording.m4a'];
+        const f2 = ['./2/1.m4a', './2/2.m4a', './2/3.m4a', './2/4.m4a', './2/Recording (10).m4a', './2/Recording (100).m4a', './2/Recording (101).m4a', './2/Recording (102).m4a', './2/Recording (103).m4a', './2/Recording (104).m4a', './2/Recording (105).m4a', './2/Recording (106).m4a', './2/Recording (107).m4a', './2/Recording (108).m4a', './2/Recording (109).m4a', './2/Recording (11).m4a', './2/Recording (110).m4a', './2/Recording (111).m4a', './2/Recording (112).m4a', './2/Recording (113).m4a', './2/Recording (114).m4a', './2/Recording (115).m4a', './2/Recording (116).m4a', './2/Recording (117).m4a', './2/Recording (118).m4a', './2/Recording (119).m4a', './2/Recording (12).m4a', './2/Recording (120).m4a', './2/Recording (121).m4a', './2/Recording (122).m4a', './2/Recording (123).m4a', './2/Recording (124).m4a', './2/Recording (125).m4a', './2/Recording (126).m4a', './2/Recording (127).m4a', './2/Recording (128).m4a', './2/Recording (129).m4a', './2/Recording (13).m4a', './2/Recording (130).m4a', './2/Recording (131).m4a', './2/Recording (132).m4a', './2/Recording (133).m4a', './2/Recording (134).m4a', './2/Recording (135).m4a', './2/Recording (136).m4a', './2/Recording (137).m4a', './2/Recording (138).m4a', './2/Recording (139).m4a', './2/Recording (14).m4a', './2/Recording (140).m4a', './2/Recording (141).m4a', './2/Recording (142).m4a', './2/Recording (143).m4a', './2/Recording (144).m4a', './2/Recording (145).m4a', './2/Recording (146).m4a', './2/Recording (147).m4a', './2/Recording (148).m4a', './2/Recording (149).m4a', './2/Recording (15).m4a', './2/Recording (150).m4a', './2/Recording (151).m4a', './2/Recording (152).m4a', './2/Recording (153).m4a', './2/Recording (154).m4a', './2/Recording (155).m4a', './2/Recording (156).m4a', './2/Recording (157).m4a', './2/Recording (158).m4a', './2/Recording (159).m4a', './2/Recording (16).m4a', './2/Recording (17).m4a', './2/Recording (18).m4a', './2/Recording (19).m4a', './2/Recording (2).m4a', './2/Recording (20).m4a', './2/Recording (21).m4a', './2/Recording (22).m4a', './2/Recording (23).m4a', './2/Recording (24).m4a', './2/Recording (25).m4a', './2/Recording (26).m4a', './2/Recording (27).m4a', './2/Recording (28).m4a', './2/Recording (29).m4a', './2/Recording (3).m4a', './2/Recording (30).m4a', './2/Recording (31).m4a', './2/Recording (32).m4a', './2/Recording (33).m4a', './2/Recording (34).m4a', './2/Recording (35).m4a', './2/Recording (36).m4a', './2/Recording (37).m4a', './2/Recording (38).m4a', './2/Recording (39).m4a', './2/Recording (4).m4a', './2/Recording (40).m4a', './2/Recording (41).m4a', './2/Recording (42).m4a', './2/Recording (43).m4a', './2/Recording (44).m4a', './2/Recording (45).m4a', './2/Recording (46).m4a', './2/Recording (47).m4a', './2/Recording (48).m4a', './2/Recording (49).m4a', './2/Recording (5).m4a', './2/Recording (50).m4a', './2/Recording (51).m4a', './2/Recording (52).m4a', './2/Recording (53).m4a', './2/Recording (54).m4a', './2/Recording (55).m4a', './2/Recording (56).m4a', './2/Recording (57).m4a', './2/Recording (58).m4a', './2/Recording (59).m4a', './2/Recording (6).m4a', './2/Recording (60).m4a', './2/Recording (61).m4a', './2/Recording (62).m4a', './2/Recording (63).m4a', './2/Recording (64).m4a', './2/Recording (65).m4a', './2/Recording (66).m4a', './2/Recording (67).m4a', './2/Recording (68).m4a', './2/Recording (69).m4a', './2/Recording (7).m4a', './2/Recording (70).m4a', './2/Recording (71).m4a', './2/Recording (72).m4a', './2/Recording (73).m4a', './2/Recording (74).m4a', './2/Recording (75).m4a', './2/Recording (76).m4a', './2/Recording (77).m4a', './2/Recording (78).m4a', './2/Recording (79).m4a', './2/Recording (8).m4a', './2/Recording (80).m4a', './2/Recording (81).m4a', './2/Recording (82).m4a', './2/Recording (83).m4a', './2/Recording (84).m4a', './2/Recording (85).m4a', './2/Recording (86).m4a', './2/Recording (87).m4a', './2/Recording (88).m4a', './2/Recording (89).m4a', './2/Recording (9).m4a', './2/Recording (90).m4a', './2/Recording (91).m4a', './2/Recording (92).m4a', './2/Recording (93).m4a', './2/Recording (94).m4a', './2/Recording (95).m4a', './2/Recording (96).m4a', './2/Recording (97).m4a', './2/Recording (98).m4a', './2/Recording (99).m4a', './2/Recording.m4a'];
+        const f3 = ['./3/Recording (10).m4a', './3/Recording (11).m4a', './3/Recording (12).m4a', './3/Recording (13).m4a', './3/Recording (14).m4a', './3/Recording (15).m4a', './3/Recording (16).m4a', './3/Recording (17).m4a', './3/Recording (18).m4a', './3/Recording (19).m4a', './3/Recording (2).m4a', './3/Recording (20).m4a', './3/Recording (21).m4a', './3/Recording (22).m4a', './3/Recording (23).m4a', './3/Recording (24).m4a', './3/Recording (25).m4a', './3/Recording (26).m4a', './3/Recording (27).m4a', './3/Recording (28).m4a', './3/Recording (29).m4a', './3/Recording (3).m4a', './3/Recording (30).m4a', './3/Recording (31).m4a', './3/Recording (32).m4a', './3/Recording (33).m4a', './3/Recording (34).m4a', './3/Recording (35).m4a', './3/Recording (36).m4a', './3/Recording (37).m4a', './3/Recording (38).m4a', './3/Recording (39).m4a', './3/Recording (4).m4a', './3/Recording (40).m4a', './3/Recording (41).m4a', './3/Recording (42).m4a', './3/Recording (43).m4a', './3/Recording (44).m4a', './3/Recording (45).m4a', './3/Recording (46).m4a', './3/Recording (47).m4a', './3/Recording (48).m4a', './3/Recording (49).m4a', './3/Recording (5).m4a', './3/Recording (50).m4a', './3/Recording (51).m4a', './3/Recording (52).m4a', './3/Recording (53).m4a', './3/Recording (54).m4a', './3/Recording (55).m4a', './3/Recording (56).m4a', './3/Recording (57).m4a', './3/Recording (58).m4a', './3/Recording (59).m4a', './3/Recording (6).m4a', './3/Recording (60).m4a', './3/Recording (61).m4a', './3/Recording (62).m4a', './3/Recording (63).m4a', './3/Recording (64).m4a', './3/Recording (65).m4a', './3/Recording (66).m4a', './3/Recording (67).m4a', './3/Recording (68).m4a', './3/Recording (69).m4a', './3/Recording (7).m4a', './3/Recording (70).m4a', './3/Recording (71).m4a', './3/Recording (72).m4a', './3/Recording (73).m4a', './3/Recording (74).m4a', './3/Recording (75).m4a', './3/Recording (76).m4a', './3/Recording (77).m4a', './3/Recording (78).m4a', './3/Recording (79).m4a', './3/Recording (8).m4a', './3/Recording (80).m4a', './3/Recording (81).m4a', './3/Recording (82).m4a', './3/Recording (83).m4a', './3/Recording (9).m4a', './3/Recording.m4a'];
+
+        let p = [];
+        let i = 0;
+        let currentRate = 1.0;
+        let roastCount = parseInt(localStorage.getItem('yomama_roast_count') || '0', 10);
+
+        const a = document.getElementById('audio-player');
+        const b = document.getElementById('shuffle-play-button');
+        const v = document.getElementById('volume-slider');
+        const vt = document.getElementById('vol-txt');
+        const roastCountEl = document.getElementById('roast-count');
+        const damageMeterEl = document.getElementById('damage-meter');
+        const stageEl = document.getElementById('stage-indicator');
+        const statusText = document.getElementById('status-text');
+        const statusDot = document.getElementById('status-dot');
+        const clipNameEl = document.getElementById('clip-name');
+        const btnLabel = document.getElementById('btn-label');
+        const btnIcon = document.getElementById('btn-icon');
+        const canvas = document.getElementById('visualizer');
+        const ctx = canvas.getContext('2d');
+
+        roastCountEl.innerText = roastCount;
+
+        // Web Audio API Variables
+        let audioCtx;
+        let gainNode;
+        let analyser;
+        let source;
+        let dataArray;
+        let animId;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                source = audioCtx.createMediaElementSource(a);
+                gainNode = audioCtx.createGain();
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 64;
+
+                source.connect(gainNode);
+                gainNode.connect(analyser);
+                analyser.connect(audioCtx.destination);
+
+                gainNode.gain.value = v.value;
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+                drawVisualizer();
+            }
+        }
+
+        function drawVisualizer() {
+            animId = requestAnimationFrame(drawVisualizer);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (!analyser) return;
+            analyser.getByteFrequencyData(dataArray);
+
+            const barCount = dataArray.length;
+            const barWidth = (canvas.width / barCount) - 2;
+
+            for (let j = 0; j < barCount; j++) {
+                const value = dataArray[j];
+                const percent = value / 255;
+                const barHeight = Math.max(3, percent * canvas.height);
+                const x = j * (barWidth + 2);
+                const y = canvas.height - barHeight;
+
+                const grad = ctx.createLinearGradient(0, y, 0, canvas.height);
+                grad.addColorStop(0, '#22d3ee');
+                grad.addColorStop(0.5, '#a855f7');
+                grad.addColorStop(1, '#ec4899');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(x, y, barWidth, barHeight, 3);
+                ctx.fill();
+            }
+        }
+
+        // Idle visualizer baseline
+        (function drawIdle() {
+            if (analyser) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.25)';
+            for (let j = 0; j < 32; j++) {
+                const x = j * 11.25;
+                ctx.beginPath();
+                ctx.roundRect(x, canvas.height - 4, 8, 4, 2);
+                ctx.fill();
+            }
+        })();
+
+        function getRand(arr) {
+            if (arr.length === 0) return null;
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function makeList() {
+            p = [getRand(f1), getRand(f2), getRand(f3)].filter(t => t !== null);
+            i = 0;
+        }
+
+        function spawnConfetti() {
+            const colors = ['#a855f7', '#22d3ee', '#ec4899', '#facc15', '#34d399'];
+            const rect = b.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+
+            for (let k = 0; k < 22; k++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece rounded-sm';
+                el.style.left = originX + 'px';
+                el.style.top = originY + 'px';
+                el.style.backgroundColor = colors[k % colors.length];
+                el.style.setProperty('--tx', (Math.random() - 0.5) * 260 + 'px');
+                el.style.setProperty('--ty', (Math.random() - 0.8) * 220 + 'px');
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1200);
+            }
+        }
+
+        let toastTimeout;
+        function showToast(msg, icon = '🚀') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').innerText = icon;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        function play() {
+            if (i < p.length) {
+                const url = p[i];
+                a.src = url;
+                a.playbackRate = currentRate;
+                a.load();
+                a.play().catch(e => console.error('oops:', e));
+
+                stageEl.innerText = `${i + 1}/3`;
+                clipNameEl.innerText = url.replace('./', '');
+                statusText.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Synthesizing Stage ${i + 1}...`;
+            }
+        }
+
+        a.addEventListener('ended', () => {
+            i++;
+            if (i < p.length) {
+                play();
+            } else {
+                stageEl.innerText = 'DONE';
+                statusText.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span> Roast complete`;
+                clipNameEl.innerText = '—';
+                btnLabel.innerText = 'Generate Another Roast';
+                btnIcon.innerText = '🔥';
+                spawnConfetti();
+            }
+        });
+
+        function triggerRoast() {
+            initAudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            roastCount++;
+            localStorage.setItem('yomama_roast_count', roastCount);
+            roastCountEl.innerText = roastCount;
+            damageMeterEl.innerText = Math.min(999, Math.floor(Math.random() * 45) + 55) + '%';
+
+            btnLabel.innerText = 'Synthesizing...';
+            btnIcon.innerText = '⚡';
+
+            makeList();
+            play();
+        }
+
+        b.addEventListener('click', triggerRoast);
+
+        // Keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                triggerRoast();
+            }
+        });
+
+        // Mode selector
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(x => {
+                    x.classList.remove('active', 'border-purple-500/60', 'bg-purple-500/20', 'text-white');
+                    x.classList.add('border-white/10', 'bg-white/5', 'text-slate-300');
+                });
+                btn.classList.add('active', 'border-purple-500/60', 'bg-purple-500/20', 'text-white');
+                btn.classList.remove('border-white/10', 'bg-white/5', 'text-slate-300');
+
+                const mode = btn.dataset.mode;
+                currentRate = mode === 'fast' ? 1.4 : mode === 'slow' ? 0.75 : 1.0;
+                a.playbackRate = currentRate;
+                showToast(`DSP Mode: ${btn.innerText.trim()}`, '🎛️');
+            });
+        });
+
+        // Volume Slider Logic
+        v.addEventListener('input', (e) => {
+            const val = e.target.value;
+            const pct = Math.round(val * 100);
+            vt.innerText = pct + '%';
+
+            if (pct > 150) {
+                vt.className = 'text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-pink-500/25 text-pink-300 border border-pink-500/40';
+            } else {
+                vt.className = 'text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30';
+            }
+
+            if (gainNode) {
+                gainNode.gain.value = val;
+            }
+        });
+
+        // Share button
+        document.getElementById('share-btn').addEventListener('click', () => {
+            navigator.clipboard?.writeText(window.location.href).catch(() => {});
+            showToast('Vibe link copied to clipboard!', '📋');
+        });
+    </script>
+</body>
+</html>
